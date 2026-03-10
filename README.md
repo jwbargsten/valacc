@@ -15,9 +15,9 @@ type Validated[+E, +A] = cats.data.Validated[NonEmptyChain[E], A]
 <!-- include example/project.scala::dependencies -->
 ```scala
 // Scala CLI
-//> using dep org.bargsten::valacc:0.3.1
+//> using dep org.bargsten::valacc:0.3.2
 // sbt
-// "org.bargsten" %% "valacc" % "0.3.1"
+// "org.bargsten" %% "valacc" % "0.3.2"
 ```
 <!-- endinclude -->
 

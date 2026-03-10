@@ -1,7 +1,7 @@
 package org.bargsten.valacc
 
+import cats.data.NonEmptyChain
 import cats.data.Validated.{Invalid, Valid}
-import cats.data.{NonEmptyChain, Validated as CatsValidated}
 
 type Validated[+E, +A] = cats.data.Validated[NonEmptyChain[E], A]
 
@@ -15,9 +15,9 @@ object Validated:
     case Some(a) => Valid(a)
     case None    => invalidOne(error)
 
-  def fromEither[E, A](either: Either[E, A]): Validated[E, A] = either match
+  def fromEither[E, EE, A](either: Either[E, A], errFn: E => EE = identity): Validated[EE, A] = either match
     case Right(a) => Valid(a)
-    case Left(e)  => invalidOne(e)
+    case Left(e)  => invalidOne(errFn(e))
 
   def fromTry[A](t: scala.util.Try[A]): Validated[Throwable, A] = t match
     case scala.util.Success(a) => Valid(a)
@@ -30,6 +30,9 @@ object Validated:
     val errors = validations.collect { case Invalid(es) => es }
     if errors.isEmpty then Valid(())
     else Invalid(errors.reduce(_ ++ _))
+
+  extension [E, EE, A](e: Either[E, A])
+    def toValidated(errFn: E => EE = identity): Validated[EE, A] = Validated.fromEither(e, errFn)
 
   extension [E, A](v: Validated[E, A])
     def flatMap[B, EE >: E](f: A => Validated[EE, B]): Validated[EE, B] = v.andThen(f)
