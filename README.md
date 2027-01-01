@@ -17,9 +17,9 @@ Requires Scala 3.9 or later and JDK 17 or later.
 <!-- include example/project.scala::dependencies -->
 ```scala
 // Scala CLI
-//> using dep org.bargsten::valacc:0.4.0
+//> using dep org.bargsten::valacc:0.4.1
 // sbt
-// "org.bargsten" %% "valacc" % "0.4.0"
+// "org.bargsten" %% "valacc" % "0.4.1"
 ```
 <!-- endinclude -->
 

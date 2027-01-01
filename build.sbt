@@ -33,7 +33,7 @@ lazy val root = project
   .in(file("."))
   .settings(
     name := "valacc",
-    version := "0.4.0",
+    version := "0.4.1",
     scalaVersion := scalacVersion,
     libraryDependencies ++= Seq(
       "org.typelevel" %% "cats-core" % "2.13.0",
