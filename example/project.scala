@@ -1,4 +1,4 @@
-//> using scala 3.8.1
+//> using scala 3.9.0
 // :snx dependencies
 // Scala CLI
 //> using dep org.bargsten::valacc:0.4.0

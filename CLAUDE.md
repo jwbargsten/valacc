@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build & Test
 
-Scala 3.3.7 LTS project using sbt 1.12.2. Tests use munit.
+Scala 3.9.0 LTS project using sbt 1.12.2. Tests use munit.
 
 ```bash
 sbt compile        # compile

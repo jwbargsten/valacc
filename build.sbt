@@ -1,4 +1,4 @@
-val scalacVersion = "3.3.7"
+val scalacVersion = "3.9.0"
 ThisBuild / organization := "org.bargsten"
 ThisBuild / organizationName := "Joachim Bargsten"
 ThisBuild / organizationHomepage := Some(url("https://bargsten.org/"))

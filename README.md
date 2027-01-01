@@ -12,6 +12,8 @@ type Validated[+E, +A] = cats.data.Validated[NonEmptyChain[E], A]
 
 ## Installation
 
+Requires Scala 3.9 or later and JDK 17 or later.
+
 <!-- include example/project.scala::dependencies -->
 ```scala
 // Scala CLI
