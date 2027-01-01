@@ -1,6 +1,7 @@
 package org.bargsten.valacc
 
 import cats.data.NonEmptyChain
+import cats.syntax.apply.*
 import org.bargsten.valacc.syntax.*
 
 sealed trait SignupError
@@ -140,6 +141,26 @@ class ValidationScopeSuite extends munit.FunSuite:
       val inv = invalidOne("error")
       inv.get
     assertEquals(result, invalidOne("error"))
+
+  test("get adds an unattached error equal to an existing one"):
+    val result = validateWithResult[String, Int]:
+      ensure(false)("required")
+      invalidOne("required").get
+    assertEquals(result, Invalid(NonEmptyChain.of("required", "required")))
+
+  test("get on combined attached validations adds no duplicates"):
+    val result = validateWithResult[String, Int]:
+      val a: Validated[String, Int] = attach(invalidOne("e1"))
+      val b: Validated[String, Int] = attach(invalidOne("e2"))
+      (a, b).mapN(_ + _).get
+    assertEquals(result, Invalid(NonEmptyChain.of("e1", "e2")))
+
+  test("get after ensureValue adds no duplicates"):
+    val result = validateWithResult[String, Int]:
+      val v: Validated[String, Int] = invalidOne("bad")
+      ensureValue(v)
+      v.get
+    assertEquals(result, invalidOne("bad"))
 
   test("demandValid with invalid short-circuits"):
     var reached = false

@@ -11,12 +11,17 @@ private[valacc] class ValidationException extends ControlThrowable
 
 class ValidationScope[E]:
   private val _errors = ListBuffer.empty[E]
+  private val attachedErrors = java.util.IdentityHashMap[E, Boolean]()
   private val abort = ValidationException()
 
   def errors: Option[NonEmptyChain[E]] = NonEmptyChain.fromSeq(_errors.toList)
 
   private[valacc] def shortcircuit(): Nothing = throw abort
   private[valacc] def isOurException(t: Throwable): Boolean = t eq abort
+
+  private def attachErrors(errors: NonEmptyChain[E]): Unit =
+    _errors ++= errors.iterator
+    errors.iterator.foreach(attachedErrors.put(_, true))
 
   // --- accumulating ---
 
@@ -34,11 +39,11 @@ class ValidationScope[E]:
   def ensureValue[A](validated: Validated[NonEmptyChain[E], A]): Option[A] =
     validated match
       case Valid(a)        => Some(a)
-      case Invalid(errors) => _errors ++= errors.iterator; None
+      case Invalid(errors) => attachErrors(errors); None
 
   def attach[A](validated: Validated[NonEmptyChain[E], A]): Validated[NonEmptyChain[E], A] =
     validated match
-      case inv @ Invalid(errors) => _errors ++= errors.iterator; inv
+      case inv @ Invalid(errors) => attachErrors(errors); inv
       case v                     => v
 
   // --- short-circuiting ---
@@ -73,18 +78,11 @@ class ValidationScope[E]:
 
   // --- extensions available via given scope ---
 
-  private def addMissingErrors(xs: NonEmptyChain[E]) =
-    if _errors.isEmpty then _errors ++= xs.iterator
-    else
-      val seen = new java.util.IdentityHashMap[E, Boolean]()
-      _errors.foreach(e => seen.put(e, true))
-      _errors ++= xs.filter(x => !seen.containsKey(x)).iterator
-
   extension [A](validated: Validated[NonEmptyChain[E], A])
     def get: A = validated match
       case Valid(a) => a
       case Invalid(errors) =>
-        addMissingErrors(errors)
+        _errors ++= errors.iterator.filterNot(attachedErrors.containsKey)
         shortcircuit()
 
     @targetName("attachFluent")
