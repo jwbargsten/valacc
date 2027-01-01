@@ -5,9 +5,9 @@ import cats.data.{NonEmptyChain, Validated}
 
 import scala.annotation.targetName
 import scala.collection.mutable.ListBuffer
-import scala.util.control.NoStackTrace
+import scala.util.control.ControlThrowable
 
-private[valacc] class ValidationException extends Exception, NoStackTrace
+private[valacc] class ValidationException extends ControlThrowable
 
 class ValidationScope[E]:
   private val _errors = ListBuffer.empty[E]

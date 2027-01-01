@@ -3,6 +3,10 @@ package org.bargsten.valacc
 import cats.data.NonEmptyChain
 import org.bargsten.valacc.syntax.*
 
+sealed trait SignupError
+case object NameMissing extends SignupError
+case class NameTooLong(max: Int) extends SignupError
+
 class ValidationScopeSuite extends munit.FunSuite:
 
   // --- ensure ---
@@ -205,6 +209,50 @@ class ValidationScopeSuite extends munit.FunSuite:
       reached = true
       Pokemon(25, "Pikachu", 10)
     assertEquals(result, invalidOne("not ready"))
+    assert(!reached)
+
+  // --- error hierarchies ---
+
+  test("accumulating functions accept errors of a subtype"):
+    val tooLong: Validated[NameTooLong, Int] = invalidOne(NameTooLong(10))
+    val result = validate[SignupError]:
+      ensure(false)(NameMissing)
+      ensureFail(NameTooLong(1))
+      ensureDefined(None: Option[Int])(NameMissing)
+      ensureValue(tooLong)
+      attach(tooLong)
+      ()
+    assertEquals(
+      result,
+      Invalid(NonEmptyChain.of(NameMissing, NameTooLong(1), NameMissing, NameTooLong(10), NameTooLong(10)))
+    )
+
+  test("short-circuiting functions accept errors of a subtype"):
+    val tooLong: Validated[NameTooLong, Int] = invalidOne(NameTooLong(10))
+    val results = List[Validated[SignupError, Unit]](
+      validate[SignupError] { demand(false)(NameMissing) },
+      validate[SignupError] { demandFail(NameMissing) },
+      validate[SignupError] { demandDefined(None: Option[Int])(NameMissing); () },
+      validate[SignupError] { demandValue(tooLong); () },
+      validate[SignupError] { demandValid(tooLong) }
+    )
+    assertEquals(
+      results,
+      List[Validated[SignupError, Unit]](
+        invalidOne(NameMissing),
+        invalidOne(NameMissing),
+        invalidOne(NameMissing),
+        invalidOne(NameTooLong(10)),
+        invalidOne(NameTooLong(10))
+      )
+    )
+
+  test("Try does not catch the abort of a demand"):
+    var reached = false
+    val result = validate[String]:
+      scala.util.Try(demandFail("stop"))
+      reached = true
+    assertEquals(result, invalidOne("stop"))
     assert(!reached)
 
   // --- validate / validated builders ---

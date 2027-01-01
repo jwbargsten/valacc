@@ -156,6 +156,32 @@ class ValidatedSuite extends munit.FunSuite:
     assertEquals(Validated.fromEither(Right(1)), valid(1))
     assertEquals(Validated.fromEither(Left("err")), invalidOne("err"))
 
+  test("fromEither keeps the error type"):
+    val left: Either[String, Int] = Left("err")
+    val kept = Validated.fromEither(left)
+    val typed: Validated[String, Int] = kept
+    assertEquals(typed, invalidOne("err"))
+
+  test("fromEither maps the error"):
+    val left: Either[String, Int] = Left("err")
+    val mapped: Validated[Int, Int] = Validated.fromEither(left, _.length)
+    assertEquals(mapped, invalidOne(3))
+
+  test("toValidated on Either"):
+    val left: Either[String, Int] = Left("err")
+    val kept: Validated[String, Int] = left.toValidated
+    val mapped: Validated[Int, Int] = left.toValidated(_.length)
+    assertEquals(kept, invalidOne("err"))
+    assertEquals(mapped, invalidOne(3))
+
+  test("toValidated on Try"):
+    val ex = new RuntimeException("boom")
+    val failed: scala.util.Try[Int] = scala.util.Failure(ex)
+    val kept: Validated[Throwable, Int] = failed.toValidated
+    val mapped: Validated[String, Int] = failed.toValidated(_.getMessage)
+    assertEquals(kept, invalidOne(ex))
+    assertEquals(mapped, invalidOne("boom"))
+
   test("fromTry"):
     assertEquals(Validated.fromTry(scala.util.Success(1)), valid(1))
     val ex = new RuntimeException("boom")

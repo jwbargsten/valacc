@@ -15,7 +15,9 @@ object Validated:
     case Some(a) => Valid(a)
     case None    => invalidOne(error)
 
-  def fromEither[E, EE, A](either: Either[E, A], errFn: E => EE = identity): Validated[EE, A] = either match
+  def fromEither[E, A](either: Either[E, A]): Validated[E, A] = fromEither(either, identity[E])
+
+  def fromEither[E, EE, A](either: Either[E, A], errFn: E => EE): Validated[EE, A] = either match
     case Right(a) => Valid(a)
     case Left(e)  => invalidOne(errFn(e))
 
@@ -31,8 +33,13 @@ object Validated:
     if errors.isEmpty then Valid(())
     else Invalid(errors.reduce(_ ++ _))
 
-  extension [E, EE, A](e: Either[E, A])
-    def toValidated(errFn: E => EE = identity): Validated[EE, A] = Validated.fromEither(e, errFn)
+  extension [E, A](e: Either[E, A])
+    def toValidated: Validated[E, A] = fromEither(e)
+    def toValidated[EE](errFn: E => EE): Validated[EE, A] = fromEither(e, errFn)
+
+  extension [A](t: scala.util.Try[A])
+    def toValidated: Validated[Throwable, A] = fromTry(t)
+    def toValidated[E](errFn: Throwable => E): Validated[E, A] = fromTry(t).mapEachError(errFn)
 
   extension [E, A](v: Validated[E, A])
     def flatMap[B, EE >: E](f: A => Validated[EE, B]): Validated[EE, B] = v.andThen(f)
