@@ -1,10 +1,10 @@
-.PHONY: snippets fmt clean build dist upload run-example
+.PHONY: fmt clean build test dist publish-local publish snippets run-example
 
 fmt:
 	sbt scalafmtAll
 
 clean:
-	-find -name target -exec rm -rf \{\} \;
+	-find . -name target -prune -exec rm -rf {} +
 	sbt clean
 
 build:

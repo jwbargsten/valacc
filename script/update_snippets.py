@@ -50,15 +50,19 @@ def transform_file(f, snippets: dict[str, Snippet]):
 
             if m := re.search(start_marker, line):
                 snippet_id = str(m.group(1)).strip()
+                if in_section:
+                    raise ValueError(f"{f}: missing endinclude before {snippet_id}")
+                if snippet_id not in snippets:
+                    raise ValueError(f"{f}: unknown snippet {snippet_id}")
                 in_section = True
-                if snippet_id in snippets:
-                    had_snippet = True
-                    snippet = snippets[snippet_id]
-                    lines.append(line)
-                    lines.append(snippet)
+                had_snippet = True
+                lines.append(line)
+                lines.append(snippets[snippet_id])
                 continue
             if not in_section:
                 lines.append(line)
+        if in_section:
+            raise ValueError(f"{f}: missing endinclude at the end of the file")
     return "".join(lines), had_snippet
 
 
