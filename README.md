@@ -15,9 +15,9 @@ type Validated[+E, +A] = cats.data.Validated[NonEmptyChain[E], A]
 <!-- include example/project.scala::dependencies -->
 ```scala
 // Scala CLI
-//> using dep org.bargsten::valacc:0.3.2
+//> using dep org.bargsten::valacc:0.4.0
 // sbt
-// "org.bargsten" %% "valacc" % "0.3.2"
+// "org.bargsten" %% "valacc" % "0.4.0"
 ```
 <!-- endinclude -->
 
@@ -231,9 +231,23 @@ class Routes(repo: Repository):
 ```
 <!-- endinclude -->
 
+## Conversions and helpers
+
+| Function                                         | Returns                   | Summary                                 |
+| ------------------------------------------------ | ------------------------- | --------------------------------------- |
+| `either.toValidated`, `either.toValidated(f)`    | `Validated[E, A]`         | Keeps or maps the error                 |
+| `aTry.toValidated`, `aTry.toValidated(f)`        | `Validated[Throwable, A]` | Keeps or maps the exception             |
+| `fromOption(opt)(err)`                           | `Validated[E, A]`         | Error if `None`                         |
+| `list.sequence`                                  | `Validated[E, List[A]]`   | All values, or the errors of all        |
+| `validateAll(v1, v2, ...)`                       | `Validated[E, Unit]`      | Accumulates errors, drops the values    |
+
 ## Remarks
 
 - The validation scope is not thread-safe.
+- Use the scope only inside its block. A `demand` that runs later, e.g. in a lazy iterator returned from the block,
+  throws.
+- Cats has its own `ensure` on `Validated` with the arguments swapped: `validated.ensure(err)(pred)`. It wins over
+  `value.ensure(pred)(err)`.
 - Calling `.get` in a validation scope will add the errors of the validation object if
   not added previously with `attach`.
 - `Validated` is an alias for the `Validated` from Cats: `type Validated[+E, +A] = cats.data.Validated[NonEmptyChain[E], A]`

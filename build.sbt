@@ -22,7 +22,7 @@ Global / pgpSigningKey := sys.env.get("PGP_KEY_ID")
 
 ThisBuild / description := "accumulative validation for Scala"
 ThisBuild / licenses := List(
-  "Apache 2" -> new URI("http://www.apache.org/licenses-2.0.txt").toURL
+  "Apache 2" -> new URI("https://www.apache.org/licenses/LICENSE-2.0.txt").toURL
 )
 ThisBuild / homepage := Some(url("https://github.com/jwbargsten/valacc"))
 
@@ -33,7 +33,7 @@ lazy val root = project
   .in(file("."))
   .settings(
     name := "valacc",
-    version := "0.3.2",
+    version := "0.4.0",
     scalaVersion := scalacVersion,
     libraryDependencies ++= Seq(
       "org.typelevel" %% "cats-core" % "2.13.0",

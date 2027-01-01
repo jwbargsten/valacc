@@ -4,13 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build & Test
 
-Scala 3.8.1 project using sbt 1.11.0. Tests use munit.
+Scala 3.3.7 LTS project using sbt 1.12.2. Tests use munit.
 
 ```bash
 sbt compile        # compile
 sbt test           # run all tests
 sbt "testOnly org.bargsten.valacc.ValidatedSuite"       # run a single test suite
-sbt "testOnly org.bargsten.valacc.ValidatedSuite -- *zip*"  # run tests matching a pattern
+sbt "testOnly org.bargsten.valacc.ValidatedSuite -- *sequence*"  # run tests matching a pattern
 ```
 
 ## Architecture
@@ -19,7 +19,7 @@ valacc is a validation library providing error accumulation with optional short-
 
 ### Core types (`Validated.scala`)
 
-`Validated[+E, +A]` — sealed trait with two cases: `Valid[A]` and `Invalid[E]` (wraps `NonEmptyChain[E]`). Provides `map`, `flatMap`, `zip` (accumulates errors from both sides), `fold`, conversions (`toOption`, `toEither`), and `sequence` on `List[Validated]`. `flatMap` short-circuits; `zip` accumulates.
+`Validated[+E, +A]` — alias for `cats.data.Validated[NonEmptyChain[E], A]`. The `Validated` object adds constructors (`valid`, `invalidOne`, `fromOption`, `fromEither`, `fromTry`, `cond`), `validateAll`, and extensions: `flatMap` (short-circuits), `filterOrElse`, `tap`, `mapErrors`, `mapEachError`, `recover`, `sequence` on `List[Validated]`, `toValidated` on `Either` and `Try`.
 
 ### Scoped validation DSL (`ValidationScope.scala`)
 
@@ -27,17 +27,13 @@ valacc is a validation library providing error accumulation with optional short-
 - **`ensure*`** — accumulating: adds errors but continues execution.
 - **`demand*`** — short-circuiting: adds error and aborts via a scope-local exception.
 
-Builder functions `validate[E]` (returns `Validated[E, Unit]`) and `validated[E, A]` (returns `Validated[E, A]`) live in the `ValidationScope` companion and create a scope using Scala 3 context functions (`ValidationScope[E] ?=>`).
+Builder functions `validate[E]` (returns `Validated[E, Unit]`) and `validateWithResult[E, A]` (returns `Validated[E, A]`) live in the `ValidationScope` companion and create a scope using Scala 3 context functions (`ValidationScope[E] ?=>`).
 
 ### DSL entry point (`syntax.scala`)
 
 `syntax` object provides top-level DSL functions (`ensure`, `demand`, `ensureDefined`, `demandDefined`, `ensureValue`, `demandValue`, `demandValid`, `attach`) that delegate to the given `ValidationScope`. Also re-exports `Validated.*` and `ValidationScope.*` via `export`. Import `org.bargsten.valacc.syntax.*` to get the full DSL.
 
-Extension methods on `ValidationScope` provide `.get`, `.attachV()`, `value.ensure(pred)(err)`, `value.demand(pred)(err)`.
-
-### Conversions (`conversions.scala`)
-
-Extension methods on `Try[A]` to convert to `Validated`.
+Extension methods on `ValidationScope` provide `.get`, `.attach()`, `value.ensure(pred)(err)`, `value.demand(pred)(err)`.
 
 ## Style Rules (apply to all output: code, comments, docs, commit messages)
 
